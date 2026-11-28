@@ -2,6 +2,8 @@ import logging
 import re
 from urllib.parse import urljoin
 
+from aiohttp import ClientResponseError
+
 from .const import DEFAULT_PORTAL, PORTALS
 from .wellknown import WELLKNOWN_PREFIXES
 
@@ -14,7 +16,14 @@ class KermiApi:
         self.token_store = token_store
         self.installation_id = installation_id
         self.portal = PORTALS.get(portal, PORTALS[DEFAULT_PORTAL])
+        self.portal_name = self.portal["name"]
         self.api_base = self.portal["api_base"]
+
+    def _safe_url(self, url):
+        """Hide the installation ID in diagnostic URLs."""
+        if self.installation_id:
+            return url.replace(str(self.installation_id), "<installation_id>")
+        return url
 
     async def _headers(self):
         token = await self.token_store.get_access_token()
@@ -75,7 +84,7 @@ class KermiApi:
 
             _LOGGER.debug(
                 "Kermi JS candidate %s score=%s",
-                url,
+                self._safe_url(url),
                 score,
             )
 
@@ -108,7 +117,8 @@ class KermiApi:
             text = await r.text()
 
             _LOGGER.debug(
-                "Kermi unauthenticated GET %s -> %s body=%s",
+                "%s unauthenticated GET %s -> %s body=%s",
+                self.portal_name,
                 url,
                 r.status,
                 _safe_log_body(text),
@@ -130,8 +140,9 @@ class KermiApi:
                 text = await r.text()
 
                 _LOGGER.debug(
-                    "Kermi API POST %s -> %s body=%s",
-                    url,
+                    "%s API POST %s -> %s body=%s",
+                    self.portal_name,
+                    self._safe_url(url),
                     r.status,
                     _safe_log_body(text),
                 )
@@ -141,13 +152,21 @@ class KermiApi:
                     continue
 
                 if r.status >= 400:
+                    response_body = _safe_log_body(text)
                     _LOGGER.warning(
-                        "Kermi API POST failed: %s -> %s",
-                        url,
+                        "%s API POST failed: %s -> %s body=%s",
+                        self.portal_name,
+                        self._safe_url(url),
                         r.status,
+                        response_body,
                     )
-
-                r.raise_for_status()
+                    raise ClientResponseError(
+                        r.request_info,
+                        r.history,
+                        status=r.status,
+                        message=response_body or r.reason or "HTTP error",
+                        headers=r.headers,
+                    )
 
                 try:
                     return await r.json()
@@ -163,8 +182,9 @@ class KermiApi:
                 text = await r.text()
 
                 _LOGGER.debug(
-                    "Kermi API GET %s -> %s body=%s",
-                    url,
+                    "%s API GET %s -> %s body=%s",
+                    self.portal_name,
+                    self._safe_url(url),
                     r.status,
                     _safe_log_body(text),
                 )
@@ -174,13 +194,21 @@ class KermiApi:
                     continue
 
                 if r.status >= 400:
+                    response_body = _safe_log_body(text)
                     _LOGGER.warning(
-                        "Kermi API GET failed: %s -> %s",
-                        url,
+                        "%s API GET failed: %s -> %s body=%s",
+                        self.portal_name,
+                        self._safe_url(url),
                         r.status,
+                        response_body,
                     )
-
-                r.raise_for_status()
+                    raise ClientResponseError(
+                        r.request_info,
+                        r.history,
+                        status=r.status,
+                        message=response_body or r.reason or "HTTP error",
+                        headers=r.headers,
+                    )
 
                 try:
                     return await r.json()

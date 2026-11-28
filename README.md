@@ -8,10 +8,10 @@ Connect your Kermi X-Center heat pump to Home Assistant through its cloud portal
 - Automatic discovery of available datapoints, including favorites
 - Read and write support for datapoints the portal allows users to control
 - Configurable data refresh interval
-- Support for the Kermi and HEIM AG cloud portals
+- Support for the Kermi, HEIM AG and Bösch cloud portals
 
 ## Disclaimer
-🚨 This custom component is an independent project and is neither affiliated with nor endorsed by Kermi GmbH or Heim AG. Trademarks and product names belong to their respective owners. Use this integration at your own risk. It may affect your manufacturer's warranty or cause damage if used incorrectly. 🚨
+🚨 This custom component is an independent project and is neither affiliated with nor endorsed by Kermi GmbH or any other third party. Trademarks and product names belong to their respective owners. Use this integration at your own risk. It may affect your manufacturer's warranty or cause damage if used incorrectly. 🚨
 
 ## Requirements
 ### Hardware Compatibility
@@ -29,18 +29,17 @@ The x-center controller must be connected to the internet and registered with th
 | --- | --- |
 | Kermi | [portal.kermi.com/xcenterui](https://portal.kermi.com/xcenterui) |
 | HEIM AG (Switzerland) | [kermi.heim-ag.ch/xcenterui](https://kermi.heim-ag.ch/xcenterui) |
+| Bösch (Austria) | [waermepumpen.boesch.at/xcenterui/](https://waermepumpen.boesch.at/xcenterui) |
 
 ## Installation
 
 ### Via Home Assistant [Marketplace](https://next.home-assistant.io/integrations/marketplace/) (recommended)
 
 1. In Home Assistant, go to Settings > Marketplace .
-2. Open the three-dot menu.
-3. Select **Custom repositories**.
-4. Add this [custom repository](https://hacs.xyz/docs/faq/custom_repositories) URL: https://github.com/afmklk/hacs-krmi-xcntr 
-5. Set category to **Integration**.
-6. Install **Kermi X-Center**.
-7. Restart Home Assistant.
+2. In the upper-right corner, select **Add from link**.
+3. Under **GitHub link**, enter this URL: https://github.com/afmklk/hacs-krmi-xcntr 
+4. Install **Kermi X-Center**.
+5. Restart Home Assistant.
 
 ### Manual
 Copy `custom_components/kermi_xcenter` into your Home Assistant config directory.
@@ -55,7 +54,7 @@ Log into the x-center portal at https://portal.kermi.com/xcenterui/ (or https://
 ### Add the integration
 
 1. In HA, go to **Settings → Devices & services**, click **Add Integration** and search for **Kermi X-Center**.
-2. Paste your installation ID and select the matching portal (Kermi or Heim AG).
+2. Paste your installation ID and select the matching portal.
 3. Copy the resulting auth URL.
 4. In a new browser window/tab, open **Developer tools → Network**.
 5. Paste and open the auth URL.

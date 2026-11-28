@@ -88,6 +88,11 @@ class KermiNumber(CoordinatorEntity, NumberEntity):
         return dp.get("value", {}).get("Value")      
 
     async def async_set_native_value(self, value):
+        # Home Assistant provides number values as floats. Serialize integral
+        # values as JSON integers, which is required by integer datapoint types.
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
+
         await self.coordinator.api.write_value(
             self.coordinator.installation_id,
             self.datapoint,

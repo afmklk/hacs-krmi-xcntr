@@ -31,6 +31,15 @@ PORTALS = {
         "client_id": "XCenterUI",
         "redirect_uri": "https://kermi.heim-ag.ch/xcenterui/xcenter/auth/loginCallback",
     },
+    "boesch": {
+        "name": "Bösch",
+		"host": "https://waermepumpen.boesch.at",
+		"auth_url": "https://waermepumpen.boesch.at/openid/connect/authorize",
+		"token_url": "https://waermepumpen.boesch.at/openid/connect/token",
+		"api_base": "https://waermepumpen.boesch.at/xcenterpro/api",
+		"client_id": "XCenterUI",
+		"redirect_uri": "https://waermepumpen.boesch.at/xcenterui/xcenter/auth/loginCallback",
+    },
 }
 DEFAULT_PORTAL = "kermi"
 DEFAULT_UPDATE_INTERVAL_MINUTES = 5
